@@ -177,6 +177,7 @@ body.printing #psum{width:var(--pw)}
 .hand .leaflet-container,.leaflet-container.hand{cursor:grab}
 .hnd{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #1a73e8;box-shadow:0 0 0 1px #000}
 .hnd.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px #000}
+.hnd.hk{width:18px;height:18px;border-width:2px;font:700 11px/14px system-ui,Arial,sans-serif;text-align:center;color:#1a3a6e;box-sizing:border-box}
 .cam{width:30px;height:26px}.cam.q4{height:30px}
 .cam svg{display:block;overflow:visible}
 .cam.fl svg{transform:scaleX(-1)}
@@ -379,18 +380,19 @@ var CAMS={a:{nm:"2.8 mm",fov:107,r:35,col:"#1a73e8",mdl:"LXIP3C82WI-28MDA, 8 MP 
 k:{nm:"4 mm",fov:79,r:50,col:"#2f9e44",mp:8,hres:3840,w:12,mbps:6,inf:"Fixed 4 mm lens, 79 degrees."},
 l:{nm:"12 mm",fov:33,r:70,col:"#f76707",mdl:"LTCMIP2B83I-SDZ, 8 MP motorized varifocal bullet 2.8-12 mm",mp:8,hres:3840,w:15,mbps:6,inf:"12 mm end of LTCMIP2B83I-SDZ, 8 MP motorized varifocal bullet (2.8-12 mm), 33 degrees."},
 q:{nm:"4-camera",fov:107,r:35,col:"#7048e8",n:4,mp:8,hres:3840,w:12,mbps:6,inf:"Four 2.8 mm cameras in one unit, counts as 4."},
+q2:{nm:"2-direction",fov:107,r:35,col:"#0ca678",n:2,mp:8,hres:3840,w:12,mbps:6,inf:"Two 2.8 mm cameras in one unit, counts as 2. Each head can be aimed on its own."},
 g:{nm:"PTZ 4MP",fov:360,r:90,col:"#0bb5c9",mdl:"LXPTZIP4CX84WI-X25SDL, 4 MP PTZ 25x + 2 x 4 MP panoramic",mp:4,hres:2688,dfov:60,w:60,mbps:4,inf:"LXPTZIP4CX84WI-X25SDL, 4 MP PTZ with 25x optical zoom plus 2 x 4 MP panoramic channels. Drawn as a full circle."},
 d:{nm:"LPR 4.7-118",fov:30,r:100,col:"#c2255c",mdl:"LTCMIP3B43LPR-AISP, 4 MP motorized varifocal bullet LPR, 4.7-118 mm",mp:4,hres:2688,w:20,mbps:4,inf:"LTCMIP3B43LPR-AISP, 4 MP motorized varifocal bullet LPR, 4.7-118 mm lens, Matrix IR up to 656 ft."}};
 var DYNCOL=["#9c36b5","#0ca678","#e8590c","#1098ad","#d6336c","#5c940d","#7048e8","#f08c00"];
 function dynCam(fov,base){var k="f"+fov;if(!CAMS[k]){var B=CAMS[base]||CAMS.a,n=Object.keys(CAMS).filter(function(x){return CAMS[x].dyn}).length;CAMS[k]=Object.assign({},B,{nm:fov>=360?"360 camera":(fov>107?"Wide lens":"Custom lens"),fov:fov,mdl:undefined,col:DYNCOL[n%DYNCOL.length],dyn:1,inf:"Camera with a "+(fov>=360?"360":fov)+" degree view (not a standard lens preset). Edit its specs in the camera table."});if(fov>=360)CAMS[k].dfov=60}return k}
-function camKey(c){if((c.t==="a"||c.t==="k"||c.t==="l")&&c.fov&&!c.n){var bk="a",bd=1e9;["a","k","l"].forEach(function(k){var d=Math.abs(CAMS[k].fov-c.fov);if(d<bd){bd=d;bk=k}});if(c.fov>=360||bd>6)return dynCam(Math.round(c.fov),bk);return bk}if(c.t&&CAMS[c.t])return c.t;if(c.n===4)return"q";return c.fov===360?"g":c.fov<=40?"l":c.fov<=85?"k":"a"}
+function camKey(c){if((c.t==="a"||c.t==="k"||c.t==="l")&&c.fov&&!c.n){var bk="a",bd=1e9;["a","k","l"].forEach(function(k){var d=Math.abs(CAMS[k].fov-c.fov);if(d<bd){bd=d;bk=k}});if(c.fov>=360||bd>6)return dynCam(Math.round(c.fov),bk);return bk}if(c.t&&CAMS[c.t])return c.t;if(c.n===4)return"q";if(c.n===2)return"q2";return c.fov===360?"g":c.fov<=40?"l":c.fov<=85?"k":"a"}
 function camCol(c){return CAMS[camKey(c)].col}
 function addCustomCam(o){if(!o||!o.k)return;CAMS[o.k]={nm:o.nm||"Custom",fov:+o.fov||90,r:+o.r||40,col:o.col||"#868e96",mp:+o.mp||4,hres:+o.hres||2688,w:+o.w||12,mbps:+o.mbps||4,inf:o.inf||"Custom camera",cust:1};if(o.mdl)CAMS[o.k].mdl=o.mdl;if(+o.dfov)CAMS[o.k].dfov=+o.dfov;var sl=document.getElementById("ctype");if(sl&&!sl.querySelector('option[value="'+o.k+'"]')){var op=document.createElement("option");op.value=o.k;op.textContent=o.nm;sl.appendChild(op)}}
 function customList(){var out=[];for(var k in CAMS)if(CAMS[k].cust){var P=CAMS[k];out.push({k:k,nm:P.nm,fov:P.fov,r:P.r,col:P.col,mp:P.mp,hres:P.hres,w:P.w,mbps:P.mbps,dfov:P.dfov,inf:P.inf,mdl:P.mdl})}return out}
 (CATS.cc||[]).forEach(function(o){addCustomCam(o)});(pendingCC||[]).forEach(addCustomCam);
 function newCam(key,pole,lat,lng){var P=CAMS[key],c={id:mid++,pole:pole,lat:lat,lng:lng,h:0,fov:P.fov,r:dr(P.r),t:key};if(P.n)c.n=P.n;return c}
 function camPos(c){var n=c.pole?node(c.pole):c;return n?{lat:n.lat,lng:n.lng}:null}
-function placeCam(c){var p=camPos(c);if(!p)return;var m=markers["c"+c.id],h=markers["h"+c.id];if(m)m.setLatLng(L.latLng(p.lat,p.lng));if(h)h.setLatLng(off(p,c.r,c.h))}
+function placeCam(c){var p=camPos(c);if(!p)return;var m=markers["c"+c.id],h=markers["h"+c.id];if(m)m.setLatLng(L.latLng(p.lat,p.lng));if(h)h.setLatLng(off(p,c.r,c.h));var H=headsOf(c);if(H)H.forEach(function(x,k){var hk=markers["h"+c.id+"_"+k];if(hk)hk.setLatLng(off(p,x.r,x.h))})}
 function selCam(c){start=null;sel={t:"a",id:c.id}}
 function isMs(id){return msel.indexOf(id)>=0}
 var nsel=[],tsel=[],ssel=[];function hasSel(){return msel.length+psel.length+bsel.length+fsel.length+apsel.length+xsel.length+cabsel.length+nsel.length+tsel.length+ssel.length>0}
@@ -403,7 +405,7 @@ function doCopy(){var as=apsel.map(apById).filter(function(x){return x}),xs=xsel
 if(!cs.length&&!ps.length&&!bs.length&&!fs.length&&!as.length&&!xs.length&&!ks.length&&!ns.length&&!ts.length&&!ss.length)return false;
 var pts=[],K=selKeys(cs),inK=function(k){return K[k]===1};
 ps.forEach(function(p){pts.push(p)});
-var G={poles:ps.map(function(p){var r=cl1(p);r.o=p.id;return r}),cams:cs.map(function(c){var q=camPos(c),on=c.pole&&psel.indexOf(c.pole)>=0;if(!on)pts.push(q);return{o:c.id,p:on?c.pole:0,lat:q.lat,lng:q.lng,h:c.h,fov:c.fov,r:c.r,n:c.n,t:c.t}}),
+var G={poles:ps.map(function(p){var r=cl1(p);r.o=p.id;return r}),cams:cs.map(function(c){var q=camPos(c),on=c.pole&&psel.indexOf(c.pole)>=0;if(!on)pts.push(q);return{o:c.id,p:on?c.pole:0,lat:q.lat,lng:q.lng,h:c.h,fov:c.fov,r:c.r,n:c.n,t:c.t,ic:c.ic,hd:c.hd?c.hd.slice():undefined,rd:c.rd?c.rd.slice():undefined}}),
 cables:cables.filter(function(k){return k.a!==undefined&&k.b!==undefined&&k.a!==null&&k.b!==null&&inK(k.a)&&inK(k.b)}).map(function(k){var r={a:k.a,b:k.b,t:k.t};if(k.air)r.air=1;return r}),
 wls:wls.filter(function(k){return inK(k.a)&&inK(k.b)}).map(function(k){return{a:k.a,b:k.b,sp:k.sp}}),
 fibs:fibs.filter(function(f){return cabsel.indexOf(f.a)>=0&&cabsel.indexOf(f.b)>=0}).map(function(f){return{a:f.a,b:f.b}}),
@@ -415,7 +417,7 @@ G.c={lat:(Math.min.apply(null,la)+Math.max.apply(null,la))/2,lng:(Math.min.apply
 function doPaste(at){if(!clip||!at)return;var G=clip,dl=at.lat-G.c.lat,dg=at.lng-G.c.lng,map1={},KM={};clearSel();
 G.poles.forEach(function(p){var n=JSON.parse(JSON.stringify(p));delete n.o;n.id=nid++;n.lat=p.lat+dl;n.lng=p.lng+dg;poles.push(n);map1[p.o]=n.id;KM[p.o]=n.id;psel.push(n.id)});
 var nc=[];
-G.cams.forEach(function(c){var n={id:mid++,pole:c.p?map1[c.p]:null,lat:c.lat+dl,lng:c.lng+dg,h:c.h,fov:c.fov,r:c.r};if(c.n)n.n=c.n;if(c.t)n.t=c.t;cams.push(n);msel.push(n.id);if(c.o)KM["m"+c.o]="m"+n.id});
+G.cams.forEach(function(c){var n={id:mid++,pole:c.p?map1[c.p]:null,lat:c.lat+dl,lng:c.lng+dg,h:c.h,fov:c.fov,r:c.r};if(c.n)n.n=c.n;if(c.t)n.t=c.t;if(c.ic)n.ic=c.ic;if(c.hd)n.hd=c.hd.slice();if(c.rd)n.rd=c.rd.slice();cams.push(n);msel.push(n.id);if(c.o)KM["m"+c.o]="m"+n.id});
 G.bars.forEach(function(b){var n={id:uid++,lat:b.lat+dl,lng:b.lng+dg,h:b.h,len:b.len};bars.push(n);bsel.push(n.id)});
 var cabMap={};
 function add(list,arr,sel1,pre){(list||[]).forEach(function(o){var n=JSON.parse(JSON.stringify(o));delete n.o;n.id=uid++;n.lat=o.lat+dl;n.lng=o.lng+dg;arr.push(n);sel1.push(n.id);KM[pre+o.o]=pre+n.id;if(pre==="c")cabMap[o.o]=n.id})}
@@ -447,6 +449,7 @@ m.on("drag",function(){var q=m.getLatLng();c.lat=q.lat;c.lng=q.lng;placeCam(c);d
 m.on("dragend",function(){save();refresh()})}
 m.addTo(map);markers["c"+c.id]=m;
 if(!isSel||multi)return;
+var HH=headsOf(c);if(HH){HH.forEach(function(x,k){var hic=L.divIcon({className:"",html:'<div class="hnd sel hk">'+(k+1)+"</div>",iconSize:[18,18],iconAnchor:[9,9]});var hmk=L.marker(off(p,x.r,x.h),{icon:hic,draggable:canDrag(),zIndexOffset:1500+k});hmk.on("click",function(e){L.DomEvent.stopPropagation(e)});hmk.on("drag",function(){var pp=camPos(c),q=hmk.getLatLng(),H2=headsOf(c);c.hd=H2.map(function(y){return y.h});c.rd=H2.map(function(y){return y.r});c.hd[k]=bearing(pp,{lat:q.lat,lng:q.lng});c.rd[k]=Math.max(8,Math.min(150,map.distance(L.latLng(pp.lat,pp.lng),q)));if(k===0)c.h=c.hd[0];if(c.pole)m.setIcon(camIcon(c,true));drawLines()});hmk.on("dragend",function(){save();refresh()});hmk.addTo(map);markers["h"+c.id+"_"+k]=hmk});return}
 var hi=L.divIcon({className:"",html:'<div class="hnd sel"></div>',iconSize:[16,16],iconAnchor:[8,8]});
 var hm=L.marker(off(p,c.r,c.h),{icon:hi,draggable:canDrag(),zIndexOffset:1500});
 hm.on("click",function(e){L.DomEvent.stopPropagation(e)});
@@ -488,7 +491,8 @@ var isSel=id&&sel&&sel.t==="c"&&sel.id===id;
 if(isSel)L.polyline([ll(a),ll(b)],{color:"#fff",weight:w+7,opacity:.9,interactive:false}).addTo(lines);
 var l=L.polyline([ll(a),ll(b)],{color:color,weight:w,dashArray:dash,interactive:!!id,lineCap:"round"}).addTo(lines);
 if(id)l.on("click",function(e){if(tool==="p"||tool==="e")return;L.DomEvent.stopPropagation(e);start=null;sel={t:"c",id:id};save();refresh()})}
-function sector(c){if(c.n===4){for(var k=0;k<4;k++)sector1(c,c.h+90*k);return}sector1(c,c.h)}
+function headsOf(c){var n=c.n;if(n!==2&&n!==4)return null;var out=[];for(var k=0;k<n;k++){var dh=n===4?90*k:180*k;out.push({h:(c.hd&&c.hd[k]!=null)?c.hd[k]:(c.h+dh),r:(c.rd&&c.rd[k])||c.r})}return out}
+function sector(c){var hs=headsOf(c);if(hs){hs.forEach(function(x){sector1(Object.assign({},c,{r:x.r}),x.h)});return}sector1(c,c.h)}
 function wallSegsFor(p,r){var out=[];if(mode!=="plan")return out;var kx=111320*Math.cos(p.lat*Math.PI/180),ky=111320;
 fences.forEach(function(f){if(f.k!=="wall")return;for(var i=1;i<f.pts.length;i++){var A=f.pts[i-1],B=f.pts[i],ax=(A.lng-p.lng)*kx,ay=(A.lat-p.lat)*ky,bx=(B.lng-p.lng)*kx,by=(B.lat-p.lat)*ky;
 if(Math.min(ax,bx)>r||Math.max(ax,bx)<-r||Math.min(ay,by)>r||Math.max(ay,by)<-r)continue;out.push([ax,ay,bx,by])}});return out}
@@ -504,7 +508,7 @@ var isSel=(sel&&sel.t==="a"&&sel.id===c.id)||isMs(c.id);
 var cc=camCol(c),pg1=L.polygon(pts,{color:isSel?"#fff":cc,weight:isSel?2.5:1.6,opacity:isSel?.95:.85,fillColor:cc,fillOpacity:.2,interactive:tool==="m"&&!pasting}).addTo(lines);
 if(tool==="m"&&!pasting){pg1.on("click",function(e){L.DomEvent.stopPropagation(e);var hit=camsAt(e.latlng);if(!hit.length)hit=[c];if(multi){hit.forEach(function(h){var ix=msel.indexOf(h.id);if(ix>=0)msel.splice(ix,1);else msel.push(h.id)});sel=null;refresh();return}
 var cur=sel&&sel.t==="a"?sel.id:-1,ix2=-1;hit.forEach(function(h,i){if(h.id===cur)ix2=i});var pick=hit[(ix2+1)%hit.length];clearSel();selCam(pick);save();refresh()});if(isSel)pg1.bringToFront()}}
-function camsAt(q){var out=[];cams.forEach(function(c){var p=camPos(c);if(!p)return;if(map.distance(L.latLng(p.lat,p.lng),q)>c.r)return;if(c.fov>=360){out.push(c);return}var hs=c.n===4?[0,90,180,270]:[0],b=bearing(p,{lat:q.lat,lng:q.lng}),ok=false;hs.forEach(function(k){var dd=((b-(c.h+k))%360+540)%360-180;if(Math.abs(dd)<=c.fov/2)ok=true});if(ok)out.push(c)});return out}
+function camsAt(q){var out=[];cams.forEach(function(c){var p=camPos(c);if(!p)return;var dq=map.distance(L.latLng(p.lat,p.lng),q);if(c.fov>=360){if(dq<=c.r)out.push(c);return}var HH=headsOf(c)||[{h:c.h,r:c.r}],b=bearing(p,{lat:q.lat,lng:q.lng}),ok=false;HH.forEach(function(x){if(dq>x.r)return;var dd=((b-x.h)%360+540)%360-180;if(Math.abs(dd)<=c.fov/2)ok=true});if(ok)out.push(c)});return out}
 function drawFence(f){var ps=f.pts.map(function(p){return L.latLng(p.lat,p.lng)}),isSel=(sel&&sel.t==="w"&&sel.id===f.id)||fsel.indexOf(f.id)>=0;
 if(f.k==="wall"){drawWall(f,ps,isSel);return}
 if(isSel)L.polyline(ps,{color:"#FFB400",weight:W(12),opacity:.9,interactive:false}).addTo(lines);
@@ -580,7 +584,8 @@ else if(scub){t.textContent="Selected: "+(scub.k==="o"?"round room":"room")+" "+
 else if(srul){t.textContent="Selected: ruler, "+fmtD(map.distance(L.latLng(srul.a.lat,srul.a.lng),L.latLng(srul.b.lat,srul.b.lng)))+". Drag the end points to measure again."}
 else if(sw0){t.textContent="Selected: "+(sw0.k==="wall"?"wall":"fence")+", "+Math.round(fenceLen(sw0))+" ft. Drag the square points to reshape it."}
 else if(sb0){t.textContent="Selected: barrier gate, arm "+Math.round(sb0.len*FTM)+" ft. Drag the white dot to turn it."}
-else if(sa&&sa.n===4){t.textContent="Selected: 4-camera unit (counts as 4), "+sa.fov+" degrees each, range "+Math.round(sa.r*FTM)+" ft. Drag the white dot to turn all four or change range."}
+else if(sa&&sa.n===2){t.textContent="Selected: 2-direction unit (counts as 2), "+sa.fov+" degrees per head. Drag dot 1 or dot 2 to aim each head and set its range on its own."}
+else if(sa&&sa.n===4){t.textContent="Selected: 4-camera unit (counts as 4), "+sa.fov+" degrees each, range "+Math.round(sa.r*FTM)+" ft. Drag dots 1 to 4 to aim each head and set its range on its own."}
 else if(sa){t.textContent="Selected: "+CAMS[camKey(sa)].nm+" camera, "+(sa.fov===360?"360 degrees":sa.fov+" degrees")+", range "+Math.round(sa.r*FTM)+" ft. Drag the white dot to turn it or change range. "+CAMS[camKey(sa)].inf}
 else if(sel&&sel.t==="xf"){t.textContent="Selected: 480 V to 120 V transformer. It is a power source like a powered pole. Use the 120 V or 120 V air tool to run power from it, 150 ft max on air. Poles on that cable get power, and cameras there need no Cat6. Drag to move."}
 else if(sc){t.textContent="Selected: "+(sc.t==="v"?(sc.air?"120 V aerial":"120 V power"):sc.t==="f"?"fiber":"Cat6")+" cable, "+Math.round(ft(node(sc.a),node(sc.b)))+" ft"+(sc.t==="v"&&sc.air&&ft(node(sc.a),node(sc.b))>MAX120?". No more than 150 ft on air: put at least "+(Math.ceil(ft(node(sc.a),node(sc.b))/MAX120)-1)+" pole(s) in between (click the cable with the Pole tool)":"");b.textContent=sc.t==="v"?(sc.air?"Change to Cat6":"Change to 120 V aerial"):sc.t==="f"?"Change to 120 V":"Change to fiber"}
@@ -1111,9 +1116,9 @@ var DORI=[{k:"Identify",ppm:250,col:"#2b8a3e"},{k:"Recognize",ppm:125,col:"#74b8
 function doriDist(c){var P=CAMS[camKey(c)],fv=(c.fov>=360?(P.dfov||60):c.fov),f=Math.min(fv*Math.PI/360,1.5);return DORI.map(function(d){return{k:d.k,col:d.col,ppm:d.ppm,m:P.hres/(d.ppm*2*Math.tan(f))}})}
 var doriOn=false;
 function doriCams(){var out=[];if(doriOn)return cams.slice();if(sel&&sel.t==="a"){var c=camById(sel.id);if(c)out.push(c)}if(typeof msel!=="undefined"&&msel)msel.forEach(function(i){var c=camById(i);if(c&&out.indexOf(c)<0)out.push(c)});return out}
-function doriDraw(){if(!doriOn)return;doriCams().forEach(function(c){var ds=doriDist(c),hs=c.n===4?[0,90,180,270]:[0],prev=0;
+function doriDraw(){if(!doriOn)return;doriCams().forEach(function(c){var ds=doriDist(c),HH=headsOf(c)||[{h:c.h,r:c.r}],prev=0;
  var arr=ds.slice().reverse(); /* Detect first (largest) */
- arr.forEach(function(d,i){var inner=i<arr.length-1?arr[i+1].m:0; if(inner>=c.r)return; var dist=Math.min(d.m,c.r),f=Object.assign({},c,{r:dist});hs.forEach(function(k){sector1(f,c.h+k,{dori:true,col:d.col,fo:.3})})})})}
+ arr.forEach(function(d,i){var inner=i<arr.length-1?arr[i+1].m:0; HH.forEach(function(x){if(inner>=x.r)return;var f=Object.assign({},c,{r:Math.min(d.m,x.r)});sector1(f,x.h,{dori:true,col:d.col,fo:.3})})})})}
 var _dl=drawLines;drawLines=function(){_dl.apply(this,arguments);doriDraw()};
 
 /* ---------- camera tags ---------- */
@@ -1121,7 +1126,7 @@ var tagL=L.layerGroup().addTo(map);
 function selKey(){if(!sel)return null;var m={p:"p",a:"a",cab:"g",srv:"s",xf:"t",ap:"n"}[sel.t];return m&&sel.id!=null?m+sel.id:null}
 function drawTags(){tagL.clearLayers();$("map").classList.toggle("nocam",!LAY.cam);if(!LAY.tags||!LAY.cam)return;
  cams.forEach(function(c){var p=camPos(c);if(!p)return;var r=c.h*Math.PI/180,d=c.pole?36:40,dx=Math.round(d*Math.sin(r)),dy=Math.round(-d*Math.cos(r)),nt=NT["a"+c.id],mark=nt&&(nt.t||(nt.ph&&nt.ph.length))?" &#9998;":"";
-  L.marker(L.latLng(p.lat,p.lng),{interactive:false,keyboard:false,zIndexOffset:1500,icon:L.divIcon({className:"",html:'<span class="ctag" style="transform:translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px));border-color:'+camCol(c)+'">'+camNum(c)+(c.n===4?" x4":"")+mark+'</span>',iconSize:[0,0]})}).addTo(tagL)})}
+  L.marker(L.latLng(p.lat,p.lng),{interactive:false,keyboard:false,zIndexOffset:1500,icon:L.divIcon({className:"",html:'<span class="ctag" style="transform:translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px));border-color:'+camCol(c)+'">'+camNum(c)+(c.n>1?" x"+c.n:"")+mark+'</span>',iconSize:[0,0]})}).addTo(tagL)})}
 var _dm=drawMarkers;drawMarkers=function(){_dm.apply(this,arguments);drawTags()};
 var _st=status;status=function(){_st.apply(this,arguments);var el=$("selt");
  var c=sel&&sel.t==="a"?camById(sel.id):null;
@@ -1249,7 +1254,7 @@ $("pcsv").onclick=function(){var E=est(),rows=[["Group","Item","Qty","Unit","Uni
 var rp=document.createElement("div");rp.id="rpt";document.body.appendChild(rp);
 function camTable(){var m=netModel(),port={};m.groups.forEach(function(g){g.devs.forEach(function(d){port[d.lab]=g.cab.name+" / "+d.portTxt})});
  var h='<table class="pt"><tr><th>No.</th><th>Type</th><th>View</th><th>Range, ft</th><th>Identify / Recognize / Observe, ft</th><th>IDF / port</th><th>Height, ft</th><th>Note</th></tr>';
- sortedCams().forEach(function(c){var P=CAMS[camKey(c)],d=doriDist(c),nt=NT["a"+c.id]||{};h+='<tr><td>'+camNum(c)+'</td><td>'+esc(P.nm)+(c.n===4?" x4":"")+'</td><td>'+(c.fov>=360?"360":c.fov)+'&deg;</td><td>'+Math.round(c.r*FTM)+'</td><td>'+Math.round(d[0].m*FTM)+' / '+Math.round(d[1].m*FTM)+' / '+Math.round(d[2].m*FTM)+'</td><td>'+(port[camNum(c)]||"-")+'</td><td>'+esc(nt.h||"")+'</td><td>'+esc(nt.t||"")+'</td></tr>'});
+ sortedCams().forEach(function(c){var P=CAMS[camKey(c)],d=doriDist(c),nt=NT["a"+c.id]||{};h+='<tr><td>'+camNum(c)+'</td><td>'+esc(P.nm)+(c.n>1?" x"+c.n:"")+'</td><td>'+(c.fov>=360?"360":c.fov)+'&deg;</td><td>'+Math.round(c.r*FTM)+'</td><td>'+Math.round(d[0].m*FTM)+' / '+Math.round(d[1].m*FTM)+' / '+Math.round(d[2].m*FTM)+'</td><td>'+(port[camNum(c)]||"-")+'</td><td>'+esc(nt.h||"")+'</td><td>'+esc(nt.t||"")+'</td></tr>'});
  return h+'</table>'}
 function legendHtml(){var used={};cams.forEach(function(c){used[camKey(c)]=1});return Object.keys(used).map(function(k){return'<span class="lg"><i style="background:'+CAMS[k].col+'"></i>'+esc(CAMS[k].nm)+'</span>'}).join("")+'<span class="lg"><i style="background:#378ADD"></i>Cat6</span><span class="lg"><i style="background:#FFB400"></i>Fiber</span><span class="lg"><i style="background:#d6336c"></i>120 V</span><span class="lg"><i style="background:#2f9e44"></i>120 V on air</span>'}
 function buildReport(){var lg="";try{lg=localStorage.getItem("pp-logo")||""}catch(e){}
@@ -1429,7 +1434,7 @@ else{var fgp=$("fgrp");if(fgp){fgp.appendChild(mkb("libBtn","Camera library",ope
 var mw=document.createElement("span");mw.id="mtwrap";mw.hidden=true;mw.innerHTML='Mount <input id="mt_h" type="number" min="0" step="1" placeholder="ft" title="Mounting height above ground, ft"> ft &nbsp;Tilt <input id="mt_t" type="number" min="0" max="90" step="1" placeholder="deg" title="Tilt below horizontal, degrees"> &deg; <small id="mt_i"></small>';
 var cg=$("ctxgrp");if(cg)cg.appendChild(mw);
 function selC(){return sel&&sel.t==="a"?camById(sel.id):null}
-function mtUpdate(){var c=selC();if(!c||c.fov>=360||c.n===4){mw.hidden=true;return}mw.hidden=false;var ah=document.activeElement;if(ah!==$("mt_h"))$("mt_h").value=c.mh||"";if(ah!==$("mt_t"))$("mt_t").value=c.tl||"";
+function mtUpdate(){var c=selC();if(!c||c.fov>=360||c.n>1){mw.hidden=true;return}mw.hidden=false;var ah=document.activeElement;if(ah!==$("mt_h"))$("mt_h").value=c.mh||"";if(ah!==$("mt_t"))$("mt_t").value=c.tl||"";
  var g=groundBand(c),i=$("mt_i");i.textContent=g?"blind "+Math.round(g.near*FTM)+" ft, sees to "+(g.far>=c.r?Math.round(c.r*FTM)+" ft (range)":Math.round(g.far*FTM)+" ft"):"(set both for ground coverage)"}
 function mtSet(){var c=selC();if(!c)return;var h=+$("mt_h").value,t=+$("mt_t").value;if(h>0)c.mh=h;else delete c.mh;if(t>0)c.tl=Math.min(89,t);else delete c.tl;save();refresh()}
 $("mt_h")&&($("mt_h").onchange=mtSet,$("mt_t").onchange=mtSet);
@@ -1939,7 +1944,7 @@ dir2:{nm:"2-Direction",svg:function(c){var S='<rect x="11" y="12.5" width="18" h
 };
 var ORDER=["dome","bullet","turtle","c360","pano","head4","dir2"];
 function isPTZ(c){return c.t==="g"}
-function icKey(c){if(c.ic&&IC[c.ic])return c.ic;if(c.n===4)return"head4";if(c.fov>=360&&!isPTZ(c))return"c360";return null}
+function icKey(c){if(c.n===2&&!c.ic)return"dir2";if(c.ic&&IC[c.ic])return c.ic;if(c.n===4)return"head4";if(c.fov>=360&&!isPTZ(c))return"c360";return null}
 var _ci=camIcon;
 camIcon=function(c,isSel){var ic=_ci(c,isSel),k=icKey(c);if(!k||(k==="head4"&&c.n===4&&!c.ic))return ic;
  var col=camCol(c),svg=IC[k].svg(col);ic.options.html=ic.options.html.replace(/<svg[\s\S]*<\/svg>/,svg);if(k==="head4")ic.options.iconSize=[30,30];return ic};
@@ -1952,8 +1957,9 @@ function upd(){var cs=selected();if(!cs.length||tool==="w"||tool==="s"){bar.styl
  Array.prototype.forEach.call(bar.querySelectorAll("button"),function(b){b.classList.toggle("on",same&&b.getAttribute("data-k")===k0)})}
 bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.getAttribute("data-k"),cs=selected();
  cs.forEach(function(c){
-  if(k==="head4"){c.n=4;c.t="q";c.fov=107;c.ic=k}
-  else{if(c.n===4){delete c.n;c.t="a";c.fov=107}
+  if(k==="head4"){c.n=4;c.t="q";c.fov=107;c.ic=k;if(c.hd&&c.hd.length!==4){delete c.hd;delete c.rd}}
+  else if(k==="dir2"){c.n=2;c.t="q2";c.fov=107;c.ic=k;if(c.hd&&c.hd.length!==2){delete c.hd;delete c.rd}}
+  else{if(c.n===4||c.n===2){delete c.n;c.t="a";c.fov=107;delete c.hd;delete c.rd}
    if(k==="c360"){c.fov=360;if(c.t==="q"||c.t==="a"||c.t==="k"||c.t==="l")c.t="a"}
    c.ic=k}});
  save();refresh()});
