@@ -8,6 +8,7 @@
 - Camera summary groups cameras by real view angle (2.8 mm, 108° and so on)
 - PDF export: full-page plan, equipment list on a separate page, no cable lengths unless enabled
 - Cable length labels are off by default (tick "lengths" to show them)
+- Wall tool: floating bar with Apply wall, Close room, Undo point and Cancel (Enter applies, Backspace removes the last point). Camera view stops at walls
 - README, screenshots, CI smoke test, issue templates
 
 ## 1.0.0
