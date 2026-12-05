@@ -1892,9 +1892,12 @@ ps.innerHTML="";ps.appendChild(w)}
 new MutationObserver(function(){compact()}).observe(ps,{childList:true});window.addEventListener("afterprint",function(){var b=window.__layBak;if(!b)return;window.__layBak=null;LAY.cat6=b.c;LAY.fib=b.f;try{drawLines()}catch(e){}});
 })();
 </script>
-<style id="wbcss">#wallbar{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:1300;background:#fff;border:1px solid #cfd6df;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:8px 10px;display:flex;gap:8px;align-items:center;font:13px system-ui,Arial,sans-serif;color:#1c2733;width:max-content;max-width:96vw;flex-wrap:wrap}
+<style id="wbcss">#wallbar{position:fixed;bottom:128px;left:50%;transform:translateX(-50%);z-index:1300;background:#fff;border:1px solid #cfd6df;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:8px 10px;display:flex;gap:8px;align-items:center;font:13px system-ui,Arial,sans-serif;color:#1c2733;width:max-content;max-width:96vw;flex-wrap:wrap}
 #wallbar[hidden]{display:none}#wallbar b{font-weight:600}#wallbar button{border:1px solid #bcc6d2;background:#f4f6f9;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
 #wallbar button.go{background:#1f8f4e;border-color:#1f8f4e;color:#fff;font-weight:600}#wallbar button:disabled{opacity:.45;cursor:default}#wallbar .hint{color:#5b6877;font-size:12px}
+#sclbox:not([hidden]){position:fixed!important;bottom:128px;left:50%;transform:translateX(-50%);z-index:1300;background:#fff;border:1px solid #cfd6df;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:8px 10px;display:flex!important;gap:8px;align-items:center;white-space:nowrap;font:13px system-ui,Arial,sans-serif;color:#1c2733}
+#sclbox button{border:1px solid #bcc6d2;background:#f4f6f9;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}#sclbox #sclok{background:#1f8f4e;border-color:#1f8f4e;color:#fff;font-weight:600}
+body.dark #sclbox:not([hidden]){background:#26303b;color:#e6ebf1;border-color:#3d4a59}
 body.dark #wallbar{background:#26303b;color:#e6ebf1;border-color:#3d4a59}body.dark #wallbar button{background:#34414f;color:#e6ebf1;border-color:#4a5a6b}</style>
 <div id="wallbar" hidden><b id="wbt">Wall</b><span class="hint" id="wbh"></span><button id="wbu">Undo point</button><button id="wbc">Close room</button><button id="wba" class="go">Apply wall</button><button id="wbx">Cancel</button></div>
 <script>
