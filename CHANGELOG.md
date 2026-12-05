@@ -8,6 +8,7 @@
 - Camera summary groups cameras by real view angle (2.8 mm, 108° and so on)
 - PDF export: full-page plan, equipment list on a separate page, no cable lengths unless enabled
 - Cable length labels are off by default (tick "lengths" to show them)
+- Left toolbar redesigned: icon group switcher with a title, Set scale pinned under Move, Cubicle only under Buildings, no duplicates
 - New iOS-style icons for 2-Direction and 4-Head (lenses follow each head direction)
 - 2-Direction and 4-Head cameras: each head has its own numbered dot to set direction and range separately
 - Camera icon picker (Dome, Bullet, Turtle, 360°, Panoramic, 4-Head, 2-Direction). 360° cameras are labelled like Cam01-360°
