@@ -1088,7 +1088,7 @@ function prj(k,d){return PR[k]==null?d:PR[k]}
 
 /* ---------- numbering, devices, network ---------- */
 function sortedCams(){return cams.slice().sort(function(a,b){return a.id-b.id})}
-function camNum(c){var l=sortedCams();for(var i=0;i<l.length;i++)if(l[i].id===c.id)return"C"+pad(i+1);return"C?"}
+function camNum(c){var l=sortedCams();for(var i=0;i<l.length;i++)if(l[i].id===c.id)return(c.fov>=360&&c.n!==4&&c.t!=="g")?"Cam"+pad(i+1)+"-360\u00b0":"C"+pad(i+1);return"C?"}
 function apNum(a){for(var i=0;i<aps.length;i++)if(aps[i].id===a.id)return"AP"+pad(i+1);return"AP"}
 function cabNear(o){var best=null;cabs.forEach(function(c){var d=ft(o,c);if(!best||d<best.d)best={c:c,d:d}});return best}
 function poeClass(w){return w<=15.4?"PoE (af)":w<=30?"PoE+ (at)":"PoE++ (bt)"}
@@ -1916,6 +1916,48 @@ $("wbx").onclick=function(){$("cnl").click();upd()};
 document.addEventListener("keydown",function(e){var tg=(e.target&&e.target.tagName)||"";if(tg==="INPUT"||tg==="SELECT"||tg==="TEXTAREA")return;if(tool!=="w")return;
 if(e.key==="Enter"&&draft.length>=2){e.preventDefault();apply()}else if(e.key==="Backspace"&&draft.length){e.preventDefault();draft.pop();refresh();upd()}});
 var _r=refresh;refresh=function(){var r=_r.apply(this,arguments);upd();return r};
+upd()})();
+</script>
+<style id="iccss">#icbar{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:1250;display:none;align-items:stretch;gap:6px;padding:8px 10px;border-radius:14px;background:#fff;color:#1c2733;border:1px solid #cfd6df;box-shadow:0 8px 30px rgba(0,0,0,.25);font:12px system-ui,Arial,sans-serif;max-width:96vw;overflow-x:auto}
+#icbar .t{align-self:center;font-weight:600;margin-right:4px;white-space:nowrap}#icbar button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px;padding:5px 6px;border:1px solid #cfd6df;border-radius:9px;background:#f6f8fa;font:inherit;color:inherit;cursor:pointer}
+#icbar button.on{background:#dcebff;border-color:#1a73e8;font-weight:600}#icbar svg{width:34px;height:28px}
+body.dark #icbar{background:#26303b;color:#e6ebf1;border-color:#3d4a59}body.dark #icbar button{background:#34414f;border-color:#4a5a6b}body.dark #icbar button.on{background:#1d4f91}
+body.printing #icbar{display:none!important}</style>
+<div id="icbar"></div>
+<script>
+(function(){
+var DK="#0b3d91";
+function wrap(col,S,X,vb){return '<svg width="30" height="26" viewBox="'+(vb||"0 0 40 34")+'"><g fill="#fff" stroke="#fff" stroke-width="3.6" stroke-linejoin="round">'+S+'</g><g fill="'+col+'">'+S+'</g>'+(X||"")+'</svg>'}
+var IC={
+bullet:{nm:"Bullet",svg:function(c){return camSvg(c)}},
+dome:{nm:"Dome",svg:function(c){var S='<path d="M6 23A14 14 0 0 1 34 23Z"/><rect x="3" y="23" width="34" height="4.5" rx="1.8"/>';return wrap(c,S,'<circle cx="20" cy="17.5" r="4" fill="'+DK+'"/><circle cx="18.8" cy="16.2" r="1.3" fill="#fff"/>')}},
+turtle:{nm:"Turtle",svg:function(c){var S='<ellipse cx="20" cy="27" rx="15" ry="4.2"/><circle cx="20" cy="17" r="10.5"/>';return wrap(c,S,'<circle cx="20" cy="18" r="4.6" fill="'+DK+'"/><circle cx="18.6" cy="16.6" r="1.4" fill="#fff"/><rect x="5" y="25.6" width="30" height="1.6" fill="#fff" opacity=".7"/>')}},
+c360:{nm:"360°",svg:function(c){var S='<circle cx="20" cy="17" r="13"/>';return wrap(c,S,'<circle cx="20" cy="17" r="8.5" fill="#fff"/><circle cx="20" cy="17" r="5.5" fill="'+DK+'"/><circle cx="18.4" cy="15.4" r="1.6" fill="#fff"/><path d="M33.5 6.5l3.2 5.6-6.2.2z" fill="'+c+'" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 27.5l-3.2-5.6 6.2-.2z" fill="'+c+'" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>')}},
+pano:{nm:"Panoramic",svg:function(c){var S='<rect x="2.5" y="9" width="35" height="15" rx="7.5"/><rect x="18.3" y="24" width="3.4" height="6"/>';return wrap(c,S,'<circle cx="11" cy="16.5" r="3.4" fill="'+DK+'"/><circle cx="20" cy="16.5" r="3.4" fill="'+DK+'"/><circle cx="29" cy="16.5" r="3.4" fill="'+DK+'"/>')}},
+head4:{nm:"4-Head",svg:function(c){return cam4Svg(0,c)},q4:1},
+dir2:{nm:"2-Direction",svg:function(c){var S='<rect x="11" y="12.5" width="18" height="9" rx="2"/><rect x="2.5" y="8.5" width="11" height="17" rx="3.2"/><rect x="26.5" y="8.5" width="11" height="17" rx="3.2"/><rect x="18.3" y="21" width="3.4" height="8"/>';return wrap(c,S,'<circle cx="6.5" cy="17" r="3" fill="'+DK+'"/><circle cx="33.5" cy="17" r="3" fill="'+DK+'"/>')}}
+};
+var ORDER=["dome","bullet","turtle","c360","pano","head4","dir2"];
+function isPTZ(c){return c.t==="g"}
+function icKey(c){if(c.ic&&IC[c.ic])return c.ic;if(c.n===4)return"head4";if(c.fov>=360&&!isPTZ(c))return"c360";return null}
+var _ci=camIcon;
+camIcon=function(c,isSel){var ic=_ci(c,isSel),k=icKey(c);if(!k||(k==="head4"&&c.n===4&&!c.ic))return ic;
+ var col=camCol(c),svg=IC[k].svg(col);ic.options.html=ic.options.html.replace(/<svg[\s\S]*<\/svg>/,svg);if(k==="head4")ic.options.iconSize=[30,30];return ic};
+var bar=document.getElementById("icbar");
+function selected(){var ids=(typeof msel!=="undefined"&&msel?msel.slice():[]);if(sel&&sel.t==="a"&&ids.indexOf(sel.id)<0)ids.push(sel.id);return ids.map(camById).filter(Boolean)}
+function build(){var h='<span class="t">Camera icon</span>';ORDER.forEach(function(k){h+='<button data-k="'+k+'" title="'+IC[k].nm+'">'+IC[k].svg("#5f6b7a")+'<span>'+IC[k].nm+'</span></button>'});bar.innerHTML=h}
+build();
+function upd(){var cs=selected();if(!cs.length||tool==="w"||tool==="s"){bar.style.display="none";return}
+ bar.style.display="flex";var k0=icKey(cs[0])||"bullet",same=cs.every(function(c){return(icKey(c)||"bullet")===k0});
+ Array.prototype.forEach.call(bar.querySelectorAll("button"),function(b){b.classList.toggle("on",same&&b.getAttribute("data-k")===k0)})}
+bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.getAttribute("data-k"),cs=selected();
+ cs.forEach(function(c){
+  if(k==="head4"){c.n=4;c.t="q";c.fov=107;c.ic=k}
+  else{if(c.n===4){delete c.n;c.t="a";c.fov=107}
+   if(k==="c360"){c.fov=360;if(c.t==="q"||c.t==="a"||c.t==="k"||c.t==="l")c.t="a"}
+   c.ic=k}});
+ save();refresh()});
+var _r3=refresh;refresh=function(){var r=_r3.apply(this,arguments);upd();return r};
 upd()})();
 </script>
 </body></html>
